@@ -14,23 +14,29 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
+import com.wisechore.services.FairnessService;
+import java.util.Map;
+
 /** Text menu for the Sprint 1 workflow: add a chore, view chores, mark one done. */
 public class ConsoleApp {
 
     private final ChoreService choreService;
     private final RotationService rotationService;
     private final OverdueService overdueService;
+    private final FairnessService fairnessService;	
     private final Scanner in;
     private final PrintStream out;
 
-    public ConsoleApp(ChoreService choreService, RotationService rotationService,
-                      OverdueService overdueService, InputStream input, PrintStream out) {
-        this.choreService = choreService;
-        this.rotationService = rotationService;
-        this.overdueService = overdueService;
-        this.in = new Scanner(input);
-        this.out = out;
-    }
+public ConsoleApp(ChoreService choreService, RotationService rotationService,
+                  OverdueService overdueService, FairnessService fairnessService,
+                  InputStream input, PrintStream out) {
+    this.choreService = choreService;
+    this.rotationService = rotationService;
+    this.overdueService = overdueService;
+    this.fairnessService = fairnessService;
+    this.in = new Scanner(input);
+    this.out = out;
+}
 
     public void run() {
         out.println("=== WiseChore ===");
@@ -39,15 +45,17 @@ public class ConsoleApp {
             out.println("1) Add a chore");
             out.println("2) View chores");
             out.println("3) Mark a chore done");
-            out.println("4) Exit");
+            out.println("4) Fairness summary");
+	    out.println("5) Exit");
             String choice = prompt("Choose an option: ");
             if (choice == null) return; // end of input
             switch (choice.trim()) {
                 case "1" -> addChore();
                 case "2" -> viewChores();
                 case "3" -> markDone();
-                case "4" -> { out.println("Goodbye!"); return; }
-                default -> out.println("Please enter 1, 2, 3, or 4.");
+                case "4" -> showFairness();
+		case "5" -> { out.println("Goodbye!"); return; }
+		default -> out.println("Please enter 1, 2, 3, 4, or 5.");
             }
         }
     }
@@ -129,6 +137,20 @@ public class ConsoleApp {
         Chore updated = rotationService.markDone(chores.get(index - 1).getId());
         out.println("Done! '" + updated.getName() + "' is now assigned to " + updated.getCurrentRoommate()
                 + ", due " + updated.getNextDueDate() + ".");
+    }
+        private void showFairness() {
+        Map<String, Integer> counts = fairnessService.completionCounts(null);
+        if (counts.isEmpty()) {
+            out.println("No completed chores yet. Mark a chore done first.");
+            return;
+        }
+        
+	Map<String, Double> percents = fairnessService.fairnessPercentages();
+        out.println();
+        out.printf("%-12s %-10s %s%n", "Roommate", "Completed", "Share");
+        for (Map.Entry<String, Integer> e : counts.entrySet()) {
+            out.printf("%-12s %-10d %.1f%%%n", e.getKey(), e.getValue(), percents.get(e.getKey()));
+        }
     }
 
     private String prompt(String message) {
