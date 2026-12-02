@@ -6,7 +6,7 @@ import com.wisechore.services.ChoreService;
 import com.wisechore.services.OverdueService;
 import com.wisechore.services.RotationService;
 import com.wisechore.services.FairnessService;
-
+import com.wisechore.services.ChoreValidator;
 import java.nio.file.Path;
 
 /**
@@ -22,7 +22,7 @@ public class Main {
         ChoreRepository repository = new FileChoreRepository(dataDir);
 
         ConsoleApp app = new ConsoleApp(
-                new ChoreService(repository),
+                new ChoreService(repository, new ChoreValidator()),
                 new RotationService(repository),
                 new OverdueService(repository),
                 new FairnessService(repository),
