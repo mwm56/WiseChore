@@ -5,6 +5,7 @@ import com.wisechore.repositories.FileChoreRepository;
 import com.wisechore.services.ChoreService;
 import com.wisechore.services.OverdueService;
 import com.wisechore.services.RotationService;
+import com.wisechore.services.FairnessService;
 
 import java.nio.file.Path;
 
@@ -24,6 +25,7 @@ public class Main {
                 new ChoreService(repository),
                 new RotationService(repository),
                 new OverdueService(repository),
+                new FairnessService(repository),
                 System.in, System.out);
         app.run();
     }
